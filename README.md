@@ -1,79 +1,82 @@
 # MacDroid Bridge
 
-MacDroid Bridge is a proprietary, local-first ecosystem for connecting macOS computers with Android phones and tablets. Its goal is to provide a polished, native-feeling integration experience while respecting the privacy, permission, and platform constraints of both operating systems.
+MacDroid Bridge is a local-first project for connecting a Mac with Android phones and tablets.
 
-> **Status:** Early architecture and documentation phase. No application features have been implemented yet.
+The goal is to make common tasks feel natural on both devices without sending personal data to the cloud. Direct USB or local-network connections come first. Cloud services will only support features that need them.
 
-## Vision
+Read [why this project exists](WHY.md), the [planned architecture](docs/ARCHITECTURE.md), or the [project context](PROJECT_CONTEXT.md).
 
-The product is planned to support paired Mac and Android devices through secure USB and local-network connections first, with cloud services used only when needed for authentication, pairing coordination, device discovery, and remote-session signalling.
+## Current status
 
-Planned areas include:
+The project is an early UI and architecture prototype. These apps have been started:
 
-- File transfer and Android storage browsing
-- Genuine Finder integration, subject to macOS platform feasibility
-- Android screen mirroring and permitted input control
-- Secure two-way clipboard synchronization
-- Android notification synchronization
-- Local device discovery, pairing, and wireless sharing
-- Device status and connection management
-- Future investigation of camera-as-webcam, remote connectivity, and tablet display use
+| App | What it can do now | What it cannot do yet |
+|---|---|---|
+| [MacDroid Files](apps/file-manager/) | Native macOS file-browser UI and Android setup UI | Pair devices or move real files |
+| [MacDroid Messages](apps/messages/) | Native macOS and Android app structure | Read, send, or synchronize SMS |
+| [MacDroid Mirror](apps/phone-mirroring/) | Native macOS and Android setup UI | Stream or control an Android screen |
 
-Features will be implemented only where supported by macOS and Android APIs and permissions. The project will not present unsupported platform behavior as available functionality.
+The apps use clearly marked sample data only. They do not make real connections or pretend to perform real transfers.
 
-## Architecture
+## Planned features
 
-The project will use a modular monorepo:
+- Browse and transfer Android files
+- Use Android storage through real macOS APIs
+- Mirror an Android screen
+- Share the clipboard
+- Synchronize supported notifications
+- Pair and discover devices securely
+- Investigate Android camera and tablet display features
+
+Some features may require macOS or Android permissions and may not be possible through public APIs. The project will only advertise features after they are confirmed and tested.
+
+## Repository layout
 
 ```text
 apps/
-  macos/          Native Swift/SwiftUI application and extensions
-  android/        Kotlin/Jetpack Compose companion application
-services/
-  api/            FastAPI control-plane service
-  signaling/      Authenticated real-time session signalling
-packages/
-  protocol/       Versioned cross-platform communication contracts
-  security/       Security specifications and test vectors
-infra/            Docker and deployment configuration
-docs/             Project and architecture documentation
+  file-manager/       File browser app
+  messages/           SMS interface
+  phone-mirroring/    Screen mirroring app
+docs/                 Architecture documentation
+packages/             Future shared protocols and security code
+services/             Future backend services
 ```
 
-Read the detailed [architecture proposal](docs/ARCHITECTURE.md) and the long-term [project context](PROJECT_CONTEXT.md).
+## Build a prototype
 
-## Development principles
+Requirements:
 
-- Prefer direct USB and encrypted local Wi-Fi communication.
-- Keep personal files and content off cloud services unless a user explicitly opts in.
-- Use authenticated pairing, encrypted communication, and platform secure storage.
-- Never expose ADB to the public internet.
-- Keep macOS and Android code separate; share only platform-neutral protocols and security specifications.
-- Build incrementally, test real behavior, and do not simulate successful production connections or transfers.
+- macOS: macOS 14 or newer and Xcode
+- Android: Android Studio and JDK 17 or newer
 
-## Planned tooling
+Build the macOS UI with Swift:
 
-The upcoming development environment will require:
+```sh
+cd apps/file-manager/macos
+swift build
+swift run
+```
 
-- Xcode for the macOS app
-- Android Studio and Android SDK for the companion app
-- Python 3.12+ for backend services
-- Docker Desktop and PostgreSQL for local services
-- Git and optionally GitHub CLI
+Build the Android app with Gradle:
 
-## Roadmap
+```sh
+cd apps/file-manager/android
+./gradlew :app:assembleDebug
+```
 
-1. Repository initialization and documentation
-2. Architecture and development environment
-3. Cloud backend foundation
-4. macOS application foundation
-5. Android companion application
-6. Device discovery and secure pairing
-7. USB and wireless file transfers
-8. Finder integration
-9. Clipboard and notification synchronization
-10. Screen mirroring and remote connectivity
-11. Lenovo extended-display investigation
-12. Testing, deployment, and release
+Each app has its own README and build instructions:
+
+- [File Manager](apps/file-manager/)
+- [Messages](apps/messages/)
+- [Phone Mirroring](apps/phone-mirroring/)
+
+## Privacy and security
+
+- Personal files stay on paired devices unless sharing is explicitly requested.
+- Cloud services are used only for coordination or optional remote features.
+- Pairing and communication should be authenticated and encrypted.
+- ADB ports and sensitive Android APIs are never exposed to the public internet.
+- Secrets and private keys are never committed to this repository.
 
 ## Proprietary software notice
 
